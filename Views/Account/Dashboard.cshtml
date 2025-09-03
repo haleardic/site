@@ -1,0 +1,52 @@
+@model TrendSayfam.Models.User
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Hesap Ayarları";
+    var userName = HttpContextAccessor.HttpContext?.Session.GetString("UserName") ?? "Kullanıcı";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="list-group">
+                <a asp-action="Dashboard" class="list-group-item list-group-item-action active">👤 @userName</a>
+
+                <a asp-action="Logout" class="list-group-item list-group-item-action text-danger">🚪 Çıkış Yap</a>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <h4 class="mb-3">Merhaba @userName, hesabını buradan yönetebilirsin.</h4>
+
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success">@TempData["Message"]</div>
+            }
+
+            <form asp-action="UpdateProfile" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Kullanıcı Adı</label>
+                    <input type="text" class="form-control" id="username" name="username" value="@Model.Username" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">E-posta</label>
+                    <input type="email" class="form-control" id="email" name="email" value="@Model.Email" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="phone" class="form-label">Telefon</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" value="@Model.Phone" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Yeni Şifre (boş bırakırsan değişmez)</label>
+                    <input type="password" class="form-control" id="password" name="password" />
+                </div>
+
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+            </form>
+        </div>
+    </div>
+</div>

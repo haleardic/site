@@ -1,0 +1,25 @@
+@model TrendSayfam.Models.Order
+
+<h2>Sipariş Detayı</h2>
+
+<p><strong>Sipariş No:</strong> @Model.Id</p>
+<p><strong>Tarih:</strong> @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+<p><strong>Adres:</strong> @Model.Address</p>
+
+<ul class="list-group mb-3">
+    @foreach (var item in Model.Items)
+    {
+        <li class="list-group-item d-flex justify-content-between">
+            <span>@item.Product?.Name (x@item.Quantity)</span>
+            <span>@(item.UnitPrice * item.Quantity) ₺</span>
+        </li>
+    }
+</ul>
+
+<div class="d-flex justify-content-between">
+    <a asp-action="MyOrders" class="btn btn-secondary">Geri Dön</a>
+    <form asp-action="Cancel" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Bu siparişi iptal etmek istediğinize emin misiniz?')">Siparişi İptal Et</button>
+    </form>
+</div>

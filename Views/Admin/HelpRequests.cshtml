@@ -1,0 +1,13 @@
+@model List<TrendSayfam.Models.HelpRequest>
+
+<h3>Gelen Yardım Talepleri</h3>
+@foreach (var req in Model)
+{
+    <div class="card p-3 mb-3">
+        <p><strong>Konu:</strong> @req.Topic</p>
+        <p><strong>Email:</strong> @req.Email</p>
+        <p><strong>Sipariş No:</strong> @req.OrderNumber</p>
+        <p><strong>Mesaj:</strong> @req.Message</p>
+        <p><small>@req.CreatedAt.ToLocalTime()</small></p>
+    </div>
+}

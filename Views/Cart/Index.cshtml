@@ -1,0 +1,82 @@
+@model List<TrendSayfam.Models.CartItem>
+
+<h2 class="mb-4">Sepetim</h2>
+
+<table class="table table-bordered text-center align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Ürün</th>
+            <th>Beden/Numara</th>
+            <th>Adet</th>
+            <th>Görsel</th>
+            <th>Toplam</th>
+            <th>İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            if (item.Product != null)
+            {
+                <tr>
+                    <td>@item.Product.Name</td>
+                    <td>@item.SelectedSize</td>
+                    <td>
+                        <form asp-action="UpdateQuantity" method="post" class="d-inline">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <input type="hidden" name="selectedSize" value="@item.SelectedSize" />
+                            <input type="hidden" name="change" value="-1" />
+                            <button class="btn btn-outline-secondary btn-sm" type="submit">-</button>
+                        </form>
+                        <span class="mx-2">@item.Quantity</span>
+                        <form asp-action="UpdateQuantity" method="post" class="d-inline">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <input type="hidden" name="selectedSize" value="@item.SelectedSize" />
+                            <input type="hidden" name="change" value="1" />
+                            <button class="btn btn-outline-secondary btn-sm" type="submit">+</button>
+                        </form>
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                        {
+                            <img src="@item.Product.ImageUrl" width="70" height="50" style="object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <span class="text-muted">Yok</span>
+                        }
+                    </td>
+                    <td>@((item.Product.Price) * item.Quantity) TL</td>
+                    <td>
+                        <form asp-action="Remove" method="post">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <input type="hidden" name="selectedSize" value="@item.SelectedSize" />
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@if (Model.Any(i => i.Product != null))
+{
+    var toplamTutar = Model
+        .Where(i => i.Product != null)
+        .Sum(i => (i.Product?.Price ?? 0) * i.Quantity);
+
+    <div class="text-end fw-bold mt-3 fs-5">
+        Toplam Tutar: @string.Format("{0:N2} TL", toplamTutar)
+    </div>
+
+    <div class="text-end mt-3">
+        <a class="btn btn-success" asp-controller="Order" asp-action="Checkout">Ödemeye Geç</a>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning text-center mt-4">
+        Sepetiniz boş.
+    </div>
+}

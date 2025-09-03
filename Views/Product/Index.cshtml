@@ -1,0 +1,99 @@
+@model List<TrendSayfam.Models.Product>
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Ürünler";
+    bool isAdmin = HttpContextAccessor.HttpContext?.Session.GetString("IsAdmin") == "true";
+    string currentUrl = HttpContextAccessor.HttpContext?.Request.Path ?? "";
+    bool isGenderFiltered = currentUrl.Contains("/Product/Gender");
+}
+
+<h2 class="mb-4">Ürünler</h2>
+
+@if (isAdmin && !isGenderFiltered)
+{
+    <div class="mb-3 d-flex gap-2">
+        <a asp-controller="Product" asp-action="Create" class="btn btn-primary">Ürün Ekle</a>
+        <a asp-controller="Category" asp-action="Create" class="btn btn-warning">Kategori Ekle</a>
+    </div>
+}
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+    @foreach (var product in Model)
+    {
+        var sizes = product.Size?.Split(',').Select(s => s.Trim()).ToList() ?? new List<string>();
+
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0">
+                <img src="@Url.Content("~/images/" + product.ImageUrl)" 
+
+
+                     class="card-img-top"
+                     alt="@product.Name"
+                     style="object-fit: cover; height: 350px; width: 100%;"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/350x350?text=Resim+Yok';" />
+
+                <div class="card-body text-center">
+                    <h5 class="card-title">@product.Name</h5>
+                    <p class="card-text">@product.Price TL</p>
+
+                    @if (sizes.Any())
+                    {
+                        <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <div class="mb-2">
+                                <select name="selectedSize" class="form-select" required>
+                                    <option value="">Beden Seçin</option>
+                                    @foreach (var size in sizes)
+                                    {
+                                        <option value="@size">@size</option>
+                                    }
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-outline-success btn-sm">Sepete Ekle</button>
+                        </form>
+                    }
+                </div>
+
+                <div class="card-footer bg-transparent border-0 text-center">
+                    @if (isAdmin && !isGenderFiltered)
+                    {
+                        <a class="btn btn-sm btn-outline-primary me-2" asp-action="Edit" asp-route-id="@product.Id">Düzenle</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@product.Id"
+                           onclick="return confirm('Bu ürünü silmek istediğinize emin misiniz?')">Sil</a>
+                    }
+                    else if (HttpContextAccessor.HttpContext?.Session.GetInt32("UserId") != null)
+                    {
+                        <button type="button"
+                                class="btn favorite-toggle border-0 bg-transparent"
+                                data-id="@product.Id"
+                                title="Favorilere Ekle">
+                            <i class="bi bi-heart fs-5"></i>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).on("click", ".favorite-toggle", function (e) {
+            e.preventDefault();
+
+            const btn = $(this);
+            const productId = btn.data("id");
+
+            btn.prop("disabled", true);
+
+            $.post("/Favorite/Toggle", { productId: productId }, function () {
+                const icon = btn.find("i");
+                icon.toggleClass("bi-heart bi-heart-fill text-danger");
+                btn.prop("disabled", false);
+            });
+        });
+    </script>
+}
+

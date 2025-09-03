@@ -1,0 +1,164 @@
+﻿@inject TrendSayfam.Data.TrendSayfamContext _dbContext
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TrendSayfam</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/TrendSayfam.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">TrendSayfam</a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Product" asp-action="Gender" asp-route-gender="Kadın">Kadın</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Product" asp-action="Gender" asp-route-gender="Erkek">Erkek</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Product" asp-action="Gender" asp-route-gender="Unisex">Unisex</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-3">
+                        @if (HttpContextAccessor.HttpContext?.Session.GetInt32("UserId") == null)
+                        {
+                            <a class="btn btn-success btn-sm" asp-controller="Account" asp-action="LoginRegister">Giriş Yap</a>
+                        }
+                        else
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-gear-fill"></i> Ayarlar
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Dashboard">Profil Paneli</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Order" asp-action="MyOrders">Siparişlerim</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Address" asp-action="MyAddresses">Adreslerim</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">Çıkış Yap</a></li>
+                                </ul>
+                            </div>
+                        }
+
+                        @if (HttpContextAccessor.HttpContext?.Session.GetString("IsAdmin") == "true")
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-outline-danger dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-shield-lock-fill"></i> Admin Paneli
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard">Yönetim Paneli</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="CreateCategory">Kategori Ekle</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="ProductsByGender" asp-route-gender="Kadın">Kadın Ürünleri</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="ProductsByGender" asp-route-gender="Erkek">Erkek Ürünleri</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Orders">Siparişler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="HelpRequests">Yardım Talepleri</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item text-danger" asp-controller="Admin" asp-action="Logout">Admin Çıkış</a></li>
+                                </ul>
+                            </div>
+                        }
+
+                        <a class="nav-link text-dark position-relative" asp-controller="Cart" asp-action="Index" title="Sepet">
+                            <i class="bi bi-cart3 fs-4"></i>
+                        </a>
+
+                        @if (HttpContextAccessor.HttpContext?.Session.GetInt32("UserId") != null)
+                        {
+                            <a class="nav-link text-dark" asp-controller="Favorite" asp-action="Index" title="Favorilerim">
+                                <i class="bi bi-heart-fill fs-4"></i>
+                            </a>
+                        }
+
+                        <a class="nav-link text-dark" asp-controller="Admin" asp-action="Login" title="Admin Girişi">
+                            <i class="bi bi-lock-fill fs-4"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container pb-5">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    @* Yardım formu sadece admin değilse ve şu an yardım sayfasında değilsek görünür *@
+    @if (
+        HttpContextAccessor.HttpContext?.Session.GetString("IsAdmin") != "true" &&
+        !(HttpContextAccessor.HttpContext?.Request.Path.Value?.ToLower().Contains("/help/helpform") ?? false)
+    )
+    {
+        <div class="bg-light p-4 border-top">
+            <div class="container">
+                <h5 class="mb-3">Yardıma mı ihtiyacınız var?</h5>
+                <form asp-controller="Help" asp-action="SubmitHelpForm" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="Email" placeholder="E-posta adresiniz" required />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="OrderNumber" placeholder="Sipariş numarası (varsa)" />
+                        </div>
+                        <div class="col-md-4">
+                            <select name="Subject" class="form-select" required>
+                                <option value="">Konu Seçin</option>
+                                <option>Ürün Hakkında Bilgi</option>
+                                <option>İade / Değişim</option>
+                                <option>Ödeme Sorunu</option>
+                                <option>Diğer</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <textarea class="form-control" name="Message" rows="3" placeholder="Yardım almak istediğiniz konuyu detaylıca yazınız..." required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Yardım Talebi Gönder</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+
+<footer class="border-top footer text-muted mt-4">
+    <div class="container text-center">
+        &copy; 2025 - TrendSayfam
+
+        <div class="mt-2">
+            <a asp-controller="Help" asp-action="HelpForm" class="btn btn-outline-primary btn-sm">
+                Yardım Talebi Gönder
+            </a>
+        </div>
+    </div>
+</footer>
+
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/districtDataFull.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

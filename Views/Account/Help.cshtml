@@ -1,0 +1,35 @@
+@model TrendSayfam.Models.HelpRequest
+@{
+    ViewData["Title"] = "Yardım Merkezi";
+}
+
+<h3 class="mb-4">Yardım Merkezi</h3>
+
+<form asp-action="SubmitHelpRequest" method="post">
+    <div class="mb-3">
+        <label class="form-label">Konu</label>
+        <select class="form-select" name="Topic">
+            <option value="Sipariş Sorunu">🧾 Sipariş Sorunu</option>
+            <option value="Adres Güncelleme">📍 Adres Güncelleme</option>
+            <option value="Hesap Bilgileri">👤 Hesap Bilgileri</option>
+            <option value="Genel Yardım">❓ Genel Yardım</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">E-posta</label>
+        <input type="email" name="Email" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Sipariş Numarası (varsa)</label>
+        <input type="text" name="OrderNumber" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Mesaj</label>
+        <textarea name="Message" class="form-control" rows="5" required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Gönder</button>
+</form>

@@ -1,0 +1,62 @@
+@model TrendSayfam.Models.Product
+
+@{
+    ViewData["Title"] = "Ürün Detayı";
+    var sizes = Model.Size?.Split(',').Select(s => s.Trim()).ToList() ?? new List<string>();
+}
+
+<h2 class="mb-4">@Model.Name</h2>
+
+@if (!string.IsNullOrEmpty(Model.ImageUrl))
+{
+    <img src="@Url.Content($"~/images/{Model.ImageUrl}")" alt="@Model.Name" class="mb-3" style="width: 200px; height: auto;" />
+
+}
+
+<p><strong>Fiyat:</strong> @Model.Price TL</p>
+<p><strong>Stok:</strong> @Model.Stock</p>
+<p><strong>Cinsiyet:</strong> @Model.Gender</p>
+
+@if (sizes.Count > 0)
+{
+    <form method="post" asp-controller="Cart" asp-action="AddToCart">
+        <div class="form-group mb-3">
+            <label for="selectedSize">Beden / Numara Seç</label>
+            <select id="selectedSize" class="form-control" required>
+                <option value="">-- Seçiniz --</option>
+                @foreach (var size in sizes)
+                {
+                    <option value="@size">@size</option>
+                }
+            </select>
+        </div>
+
+        <input type="hidden" name="productId" value="@Model.Id" />
+        <input type="hidden" name="productName" value="@Model.Name" />
+        <input type="hidden" name="productPrice" value="@Model.Price" />
+        <input type="hidden" name="productImage" value="@Model.ImageUrl" />
+        <input type="hidden" id="selectedSizeInput" name="productSize" />
+
+        <button type="submit" class="btn btn-success">Sepete Ekle</button>
+    </form>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const select = document.getElementById("selectedSize");
+            const hiddenInput = document.getElementById("selectedSizeInput");
+
+            if (select && hiddenInput) {
+                select.addEventListener("change", function () {
+                    hiddenInput.value = this.value;
+                });
+            }
+        });
+    </script>
+}
+
+}
+else
+{
+    <p><em>Bu ürün için beden bilgisi bulunmamaktadır.</em></p>
+}

@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "TrendSayfam - Ana Sayfa";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success text-center">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="text-center my-4">
+    <h1 class="display-5 fw-bold">Tarzını Seç</h1>
+    <p class="lead">Kendine uygun ürünleri keşfetmek için bir kategori seç</p>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4 justify-content-center">
+    <div class="col">
+        <a asp-controller="Product" asp-action="Gender" asp-route-gender="Kadın" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow">
+                <img src="~/images/kadin.jpg" class="card-img-top rounded" alt="Kadın" style="height: 550px; object-fit: cover;">
+                <div class="card-body text-center">
+                    <h4 class="card-title text-dark">Kadın</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Product" asp-action="Gender" asp-route-gender="Erkek" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow">
+                <img src="~/images/erkek.jpg" class="card-img-top rounded" alt="Erkek" style="height: 550px; object-fit: cover;">
+                <div class="card-body text-center">
+                    <h4 class="card-title text-dark">Erkek</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Product" asp-action="Gender" asp-route-gender="Unisex" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow">
+                <img src="~/images/unisex.jpg" class="card-img-top rounded" alt="Unisex" style="height: 550px; object-fit: cover;">
+                <div class="card-body text-center">
+                    <h4 class="card-title text-dark">Unisex</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>

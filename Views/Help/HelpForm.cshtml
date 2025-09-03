@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "Yardım Merkezi";
+}
+
+<h2 class="mt-4 mb-3">Yardım Merkezi</h2>
+
+<!-- Başarı veya hata mesajları -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<p>Lütfen aşağıdaki formu doldurarak bize ulaşın. En kısa sürede geri dönüş sağlayacağız.</p>
+
+<!-- Form başlangıcı -->
+<form method="post" asp-controller="Help" asp-action="SubmitHelpForm">
+    <div class="form-group mb-3">
+        <label for="email">E-Posta</label>
+        <input type="email" class="form-control" id="email" name="email" required />
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="orderNumber">Sipariş Numarası (Varsa)</label>
+        <input type="text" class="form-control" id="orderNumber" name="orderNumber" />
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="subject">Konu</label>
+        <input type="text" class="form-control" id="subject" name="subject" required />
+    </div>
+
+    <div class="form-group mb-4">
+        <label for="message">Mesajınız</label>
+        <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Gönder</button>
+</form>

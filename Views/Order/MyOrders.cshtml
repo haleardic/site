@@ -1,0 +1,55 @@
+@model List<TrendSayfam.Models.Order>
+
+@{
+    ViewData["Title"] = "Siparişlerim";
+}
+
+<h2 class="mb-4">Siparişlerim</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">
+        Henüz bir sipariş vermediniz.
+    </div>
+}
+else
+{
+    foreach (var order in Model)
+    {
+        <div class="card p-3 mb-4 shadow-sm">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <p><strong>Sipariş No:</strong> @order.Id</p>
+                    <p><strong>Tarih:</strong> @order.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+                    <p><strong>Adres:</strong> @order.Address</p>
+                    <p><strong>Durum:</strong>
+                        <span class="badge bg-info text-dark">@order.OrderStatus</span>
+                    </p>
+                    <p><strong>Toplam Ürün:</strong> @order.Items.Sum(i => i.Quantity) adet</p>
+                </div>
+                <div class="text-end">
+                    <a asp-controller="Order" asp-action="Edit" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary mb-2">Siparişi Düzenle</a><br />
+                </div>
+            </div>
+
+            <hr />
+
+            <ul class="list-group">
+                @foreach (var item in order.Items)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>
+                            @item.Product?.Name
+                            @if (!string.IsNullOrEmpty(item.SelectedSize))
+                            {
+                                <span> (@item.SelectedSize)</span>
+                            }
+                            - @item.Quantity adet
+                        </span>
+                        <span>@(item.UnitPrice * item.Quantity) ₺</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+}

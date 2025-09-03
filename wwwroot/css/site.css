@@ -1,0 +1,26 @@
+footer {
+    background-color: #f8f9fa;
+    padding: 10px 0;
+    width: 100%;
+    position: static !important;
+    clear: both;
+    margin-top: 60px;
+    z-index: 0;
+}
+
+.favorite-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.favorite-btn i {
+    font-size: 1.4rem;
+    color: #666; /* Başlangıçta gri */
+    transition: color 0.3s ease;
+}
+
+.favorite-btn i.bi-heart-fill {
+    color: red; /* Tıklanınca dolu kalp kırmızı */
+}

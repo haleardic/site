@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Adreslerim";
+}
+
+<h2>Adreslerim</h2>
+
+<form asp-action="UpdateAddress" method="post">
+    <div class="mb-3">
+        <label for="newAddress" class="form-label">Yeni Adres:</label>
+        <textarea class="form-control" id="newAddress" name="newAddress" rows="3">@ViewBag.CurrentAddress</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Adresi Güncelle</button>
+</form>

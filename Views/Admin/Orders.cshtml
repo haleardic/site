@@ -1,0 +1,37 @@
+@model List<TrendSayfam.Models.Order>
+
+<h2>Siparişler</h2>
+
+@foreach (var order in Model)
+{
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>@order.FullName</strong> | @order.Email | @order.Phone <br />
+            <small>@order.CreatedAt.ToString("g")</small>
+        </div>
+        <div class="card-body">
+            <p><strong>Adres:</strong> @order.Address</p>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Ürün</th>
+                        <th>Adet</th>
+                        <th>Birim Fiyat</th>
+                        <th>Toplam</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in order.Items)
+                {
+                    <tr>
+                        <td>@item.Product?.Name</td>
+                        <td>@item.Quantity</td>
+                        <td>@item.UnitPrice ₺</td>
+                        <td>@(item.UnitPrice * item.Quantity) ₺</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
